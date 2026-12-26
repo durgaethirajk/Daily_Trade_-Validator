@@ -1,237 +1,138 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#101827">
-<title>Daily Trade Validator</title>
-<link rel="manifest" href="manifest.webmanifest">
-<style>
-:root{--bg:#0b1220;--panel:#121d2e;--panel2:#18263a;--text:#eef4ff;--muted:#9eafc7;--line:#2b3b52;--blue:#7bb7ff;--green:#44d19d;--red:#ff7f88;--amber:#ffca70}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#111d30 65%,#0b1220);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom));max-width:760px;margin-inline:auto}
-header{padding:18px 2px 12px}h1{font-size:23px;margin:0 0 4px}header p{margin:0;color:var(--muted);font-size:13px}
-nav{display:flex;gap:6px;overflow:auto;padding:8px 0 14px;position:sticky;top:0;background:#0b1220f2;z-index:5}
-nav button{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:12px;padding:10px 12px;font-weight:650}
-nav button.active{background:#21436b;border-color:#4f8fd0;color:#fff}
-section{display:none}section.active{display:block}.card{background:linear-gradient(145deg,var(--panel),#101a2a);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 8px 22px #0002}
-h2{font-size:17px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 8px;color:#dbe8fb}
-label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}
-input,select,textarea{width:100%;border:1px solid #34475f;background:#0b1423;color:var(--text);border-radius:10px;padding:11px;font:inherit;min-width:0}
-input[type=file]{padding:8px}input[type=checkbox]{width:auto;transform:scale(1.1);margin-right:8px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.field{min-width:0;margin-bottom:10px}.btn{width:100%;border:0;border-radius:12px;padding:12px 14px;background:#3478c7;color:white;font-weight:750;font-size:15px;margin-top:4px}.btn.secondary{background:#26364d;border:1px solid #3a4f6b}.btn.danger{background:#853a46}
-.small{color:var(--muted);font-size:12px}.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 9px;font-size:12px;color:var(--muted);margin:2px}
-.result{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;background:#0b1524}.signal{font-size:24px;font-weight:850;letter-spacing:.3px;margin-bottom:4px}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}.blue{color:var(--blue)}
-hr{border:0;border-top:1px solid var(--line);margin:14px 0}.preview{width:100%;max-height:300px;object-fit:contain;background:#08101d;border-radius:10px;margin-top:10px;display:none}
-ul{padding-left:20px;margin:8px 0}li{margin:5px 0}.metric{background:#0b1423;border-radius:10px;padding:10px}.metric b{display:block;font-size:17px}
-footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
-@media(max-width:400px){body{padding-left:10px;padding-right:10px}.grid.three{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:12px}}
 
-.auto-chart-wrap{position:relative;width:100%;margin-top:10px;background:#08101d;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
-.auto-chart-wrap img{display:block;width:100%;height:auto}
-.auto-chart-wrap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.auto-point{fill:#ffd166;stroke:#111827;stroke-width:2}
-.auto-line{fill:none;stroke:#ffd166;stroke-width:0.7;vector-effect:non-scaling-stroke}
-.auto-prz{fill:#ffca7026;stroke:#ffca70;stroke-width:0.5;stroke-dasharray:2 1}
-.auto-label{font-size:3.2px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#111827;stroke-width:.7px;stroke-linejoin:round}
+<header>
+  <h1>Daily Trade Calculators</h1>
+  <p>3-Minute OHLC • Three Trading Strategies</p>
+</header>
 
-</style>
-</head>
-<body>
-<header><h1>Daily Trade Validator</h1><p>Manual chart review • Harmonic ratios • CE / PE / NO TRADE</p></header>
 <nav>
   <button class="active" data-tab="ohlc">3-Min OHLC</button>
   <button data-tab="strategies">3 Strategies</button>
 </nav>
-<section id="validate" class="active">
-<div class="card">
-<h2>1. Chart context</h2>
-<div class="field"><label>Instrument</label><select id="instrument"><option>NIFTY</option><option>SENSEX</option></select></div>
-<div class="field"><label>Chart screenshot (reference only)</label><input id="chartFile" type="file" accept="image/*"><img id="chartPreview" class="preview" alt="Chart screenshot preview"><p class="small">This page previews your screenshot but does not automatically read candles or live Kite data. Enter the chart conditions below yourself.</p></div>
-<div class="grid">
-<div class="field"><label>Timeframe</label><select id="tf"><option>5-minute</option><option>15-minute</option><option>3-minute</option></select></div>
-<div class="field"><label>Market structure</label><select id="trend"><option value="neutral">Unclear / sideways</option><option value="bull">Bullish</option><option value="bear">Bearish</option></select></div>
-<div class="field"><label>Price vs VWAP</label><select id="vwap"><option value="neutral">At / crossing VWAP</option><option value="above">Above VWAP</option><option value="below">Below VWAP</option></select></div>
-<div class="field"><label>BOS confirmation</label><select id="bos"><option value="no">Not confirmed</option><option value="bull">Bullish BOS</option><option value="bear">Bearish BOS</option></select></div>
-<div class="field"><label>FVG context</label><select id="fvg"><option value="none">No clear FVG</option><option value="bull">Bullish FVG</option><option value="bear">Bearish FVG</option></select></div>
-<div class="field"><label>Harmonic setup</label><select id="harmonicBias"><option value="none">None / unconfirmed</option><option value="bull">Bullish pattern near PRZ</option><option value="bear">Bearish pattern near PRZ</option></select></div>
-<div class="field"><label>Price reacted at PRZ?</label><select id="prz"><option value="no">No / not yet</option><option value="yes">Yes, rejection confirmed</option></select></div>
-<div class="field"><label>Entry candle confirmation</label><select id="candle"><option value="no">Not confirmed</option><option value="bull">Bullish close / trigger</option><option value="bear">Bearish close / trigger</option></select></div>
-</div>
-<div class="small">Suggested discipline: use the completed candle, not a candle still forming. A harmonic pattern is a location clue, not a standalone buy signal.</div>
-<button class="btn" id="validateBtn">Validate setup</button>
-<div id="decision" class="result"><span class="pill">Awaiting inputs</span><p class="small">Complete the fields and tap Validate setup.</p></div>
-</div>
-<div class="card"><h2>2. Risk calculator</h2><div class="grid three">
-<div class="field"><label>Option entry premium ₹</label><input id="entry" type="number" step="0.05" placeholder="e.g. 120"></div>
-<div class="field"><label>Stop-loss premium ₹</label><input id="sl" type="number" step="0.05" placeholder="e.g. 100"></div>
-<div class="field"><label>Target R multiple</label><select id="rr"><option value="1">1R</option><option value="1.5">1.5R</option><option value="2">2R</option></select></div>
-</div><button class="btn secondary" id="riskBtn">Calculate option levels</button><div id="riskResult" class="small" style="margin-top:10px">Enter premium and stop-loss to calculate a target. This is a calculator, not a prediction.</div></div>
-</section>
-<section id="harmonics">
-<div class="card" id="autoHarmonicCard">
-<h2>Automatic screenshot pattern finder</h2>
-<p class="small">Upload a clear chart screenshot. The secure analysis service will inspect visible swings, propose X-A-B-C-D points, draw the pattern overlay, and return a cautious pattern assessment. It must be connected to your own deployed backend before automatic analysis works.</p>
-<div class="field"><label>Chart screenshot</label><input id="autoHarmonicFile" type="file" accept="image/png,image/jpeg,image/webp"><img id="autoHarmonicPreview" class="preview" alt="Uploaded chart preview"></div>
-<div class="grid">
-<div class="field"><label>Instrument</label><select id="autoHarmonicInstrument"><option>NIFTY</option><option>SENSEX</option><option>Other</option></select></div>
-<div class="field"><label>Chart timeframe</label><select id="autoHarmonicTimeframe"><option>5-minute</option><option>15-minute</option><option>3-minute</option><option>1-minute</option></select></div>
-</div>
-<div class="field"><label>Optional note (e.g. current price / visible swing)</label><input id="autoHarmonicNote" type="text" placeholder="Optional context; do not include account details"></div>
-<button class="btn" id="autoHarmonicAnalyze">Analyse screenshot and draw pattern</button>
-<div id="autoHarmonicStatus" class="result"><span class="pill">Backend not configured</span><p class="small">After you deploy the backend, set the API endpoint in the app configuration. Never put an API key in this GitHub Pages repository.</p></div>
-<div id="autoHarmonicOutput" class="result" style="display:none"></div>
-</div>
 
-<div class="card">
-<h2>Harmonic pattern checker</h2>
-<p class="small">Enter the five swing prices from your chart in chronological order: X → A → B → C → D. Values should be actual index/underlying prices, not option premiums. Pattern matching uses common approximate Fibonacci ranges; tolerance can be adjusted.</p>
-<div class="grid">
-<div class="field"><label>X price</label><input id="X" type="number" step="0.05" placeholder="X"></div><div class="field"><label>A price</label><input id="A" type="number" step="0.05" placeholder="A"></div>
-<div class="field"><label>B price</label><input id="B" type="number" step="0.05" placeholder="B"></div><div class="field"><label>C price</label><input id="C" type="number" step="0.05" placeholder="C"></div>
-<div class="field"><label>D price</label><input id="D" type="number" step="0.05" placeholder="D"></div><div class="field"><label>Ratio tolerance (%)</label><input id="tol" type="number" min="1" max="20" value="5"></div>
-</div>
-<div class="field"><label>Expected pattern direction</label><select id="patDirection"><option value="auto">Auto-detect from X/A swing</option><option value="bull">Bullish reversal candidate</option><option value="bear">Bearish reversal candidate</option></select></div>
-<button class="btn" id="harmonicBtn">Check harmonic ratios</button>
-<div id="harmonicResult" class="result"><span class="pill">No pattern checked</span><p class="small">The app does not detect swing points automatically from screenshots.</p></div>
-</div>
-<div class="card"><h2>Ratio guide</h2><ul class="small"><li><b>Gartley:</b> AB/XA ≈ 0.618; BC/AB 0.382–0.886; AD/XA ≈ 0.786.</li><li><b>Bat:</b> AB/XA 0.382–0.50; BC/AB 0.382–0.886; AD/XA ≈ 0.886.</li><li><b>Butterfly:</b> AB/XA ≈ 0.786; BC/AB 0.382–0.886; AD/XA ≈ 1.27–1.618.</li><li><b>Crab:</b> AB/XA 0.382–0.618; BC/AB 0.382–0.886; AD/XA ≈ 1.618.</li></ul><p class="small">A valid ratio match is only a candidate. Wait for price to reach the PRZ and confirm reversal structure before considering a trade.</p></div>
+<section id="ohlc" class="active">
+  <div class="card">
+    <h2>3-Minute Candle OHLC Calculator</h2>
+    <p class="small">Enter the completed first 3-minute candle values manually.</p>
+
+    <div class="grid">
+      <div class="field">
+        <label>Open ₹</label>
+        <input id="o" type="number" step="0.05">
+      </div>
+      <div class="field">
+        <label>High ₹</label>
+        <input id="h" type="number" step="0.05">
+      </div>
+      <div class="field">
+        <label>Low ₹</label>
+        <input id="l" type="number" step="0.05">
+      </div>
+      <div class="field">
+        <label>Close ₹</label>
+        <input id="c" type="number" step="0.05">
+      </div>
+    </div>
+
+    <button class="btn" id="ohlcCalculate">Calculate OHLC</button>
+    <button class="btn secondary" id="ohlcReset">Reset</button>
+    <div id="ohlcResult" class="result">Enter candle values.</div>
+  </div>
 </section>
-<section id="manage">
-<div class="card"><h2>Open trade manager</h2><div class="grid">
-<div class="field"><label>Side</label><select id="tradeSide"><option>CE</option><option>PE</option></select></div>
-<div class="field"><label>Entry premium ₹</label><input id="tradeEntry" type="number" step=".05"></div>
-<div class="field"><label>Current premium ₹</label><input id="tradeCurrent" type="number" step=".05"></div>
-<div class="field"><label>Stop-loss premium ₹</label><input id="tradeSL" type="number" step=".05"></div>
-<div class="field"><label>Target premium ₹</label><input id="tradeTarget" type="number" step=".05"></div>
-<div class="field"><label>Quantity (units)</label><input id="tradeQty" type="number" step="1" placeholder="e.g. 20"></div>
-</div><button class="btn" id="manageBtn">Check open trade</button><div id="manageResult" class="result">Enter trade values to view P&amp;L and levels.</div><p class="small">Do not average down just because the pattern still looks valid. Follow the predefined stop.</p></div>
-</section>
-<section id="journal">
-<div class="card"><h2>Trade journal</h2><div class="grid">
-<div class="field"><label>Instrument</label><select id="jInstrument"><option>NIFTY</option><option>SENSEX</option></select></div><div class="field"><label>Side</label><select id="jSide"><option>CE</option><option>PE</option><option>No trade</option></select></div>
-<div class="field"><label>Entry ₹</label><input id="jEntry" type="number" step=".05"></div><div class="field"><label>Exit ₹</label><input id="jExit" type="number" step=".05"></div>
-<div class="field"><label>Quantity</label><input id="jQty" type="number" step="1"></div><div class="field"><label>Setup</label><select id="jSetup"><option>BOS + FVG + VWAP</option><option>Harmonic + PRZ rejection</option><option>Combined confirmation</option><option>Other</option></select></div>
-</div><button class="btn" id="saveJournal">Save journal row</button><button class="btn secondary" id="exportJournal">Export CSV</button><div id="journalRows" style="margin-top:12px"></div><p class="small">Journal data stays in this browser on this device. Clearing browser data may erase it.</p></div>
-</section>
-<footer>Decision support only — not financial advice. No live feed, screenshot OCR, broker connection, or order placement in this version.</footer>
+
+<footer>Trading calculation tool • Verify all prices before placing orders.</footer>
+
 <script>
-const $=id=>document.getElementById(id);
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===b.dataset.tab));}));
-$('chartFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const img=$('chartPreview');img.src=URL.createObjectURL(f);img.style.display='block';});
-const biasMatches=(a,b)=>a===b;
-$('validateBtn').addEventListener('click',()=>{
- const trend=$('trend').value,vwap=$('vwap').value,bos=$('bos').value,fvg=$('fvg').value,h=$('harmonicBias').value,prz=$('prz').value,c=$('candle').value;
- const bull=(trend==='bull'&&vwap==='above'&&bos==='bull'&&fvg==='bull'&&h==='bull'&&prz==='yes'&&c==='bull');
- const bear=(trend==='bear'&&vwap==='below'&&bos==='bear'&&fvg==='bear'&&h==='bear'&&prz==='yes'&&c==='bear');
- let title='NO TRADE',cls='amber',why=[];
- if(bull){title='CE CANDIDATE';cls='green';why.push('Bullish structure, VWAP, BOS, FVG, harmonic PRZ rejection and candle trigger align.');}
- else if(bear){title='PE CANDIDATE';cls='red';why.push('Bearish structure, VWAP, BOS, FVG, harmonic PRZ rejection and candle trigger align.');}
- else {
-  title='NO TRADE';cls='amber';
-  if(trend==='neutral')why.push('Market structure is unclear or sideways.');
-  if(vwap==='neutral')why.push('Price is at/crossing VWAP.');
-  if(bos==='no'||bos!==trend)why.push('BOS is missing or conflicts with market structure.');
-  if(fvg==='none'||(fvg!=='none'&&fvg!==trend))why.push('FVG is missing or conflicts with the structure.');
-  if(h==='none'||(h!=='none'&&h!==trend))why.push('Harmonic direction is missing or conflicts.');
-  if(prz!=='yes')why.push('No confirmed rejection at the harmonic PRZ.');
-  if(c!==trend)why.push('Completed candle trigger is missing or conflicts.');
-  if(!why.length)why.push('Required confirmations do not all align.');
- }
- $('decision').innerHTML=`<div class="signal ${cls}">${title}</div><p>${why.join(' ')}</p><hr><p class="small">This is a rules checklist, not a probability estimate. It does not know live price or confirm your screenshot automatically. Verify the underlying chart and option liquidity before any decision.</p>`;
-});
-$('riskBtn').addEventListener('click',()=>{const e=+$('entry').value,s=+$('sl').value,r=+$('rr').value;const out=$('riskResult');if(!(e>0&&s>0&&e>s)){out.innerHTML='<span class="red">Enter a valid long-option entry and stop below entry.</span>';return;}const risk=e-s;out.innerHTML=`Risk per unit: <b>₹${risk.toFixed(2)}</b><br>Target at ${r}R: <b>₹${(e+r*risk).toFixed(2)}</b><br><span class="small">Option premiums can decay quickly; target and stop are not guaranteed fills.</span>`;});
-function near(v,tol){return Math.abs(v-tol)<=tol*+$('tol').value/100}
-function range(v,a,b){const t=+$('tol').value/100;return v>=a*(1-t)&&v<=b*(1+t)}
-$('harmonicBtn').addEventListener('click',()=>{
- const vals=['X','A','B','C','D'].map(k=>Number($(k).value));const out=$('harmonicResult');
- if(vals.some(v=>!Number.isFinite(v)||v<=0)){out.innerHTML='<span class="red">Enter all five positive swing prices.</span>';return;}
- const [X,A,B,C,D]=vals, xa=Math.abs(A-X),ab=Math.abs(B-A),bc=Math.abs(C-B),cd=Math.abs(D-C),ad=Math.abs(D-A);
- if(!xa||!ab||!bc){out.innerHTML='<span class="red">Invalid swing sequence: X–A, A–B and B–C must have non-zero distances.</span>';return;}
- const rAB=ab/xa,rBC=bc/ab,rCD=cd/bc,rAD=ad/xa;
- const t=+$('tol').value/100;const approx=(v,target)=>Math.abs(v-target)<=target*t;
- const between=(v,lo,hi)=>v>=lo*(1-t)&&v<=hi*(1+t);
- const patterns=[
-  {name:'Gartley',ok:approx(rAB,.618)&&between(rBC,.382,.886)&&approx(rAD,.786),note:'D near 78.6% retracement of XA'},
-  {name:'Bat',ok:between(rAB,.382,.50)&&between(rBC,.382,.886)&&approx(rAD,.886),note:'D near 88.6% retracement of XA'},
-  {name:'Butterfly',ok:approx(rAB,.786)&&between(rBC,.382,.886)&&between(rAD,1.27,1.618),note:'D extends beyond X; check exact PRZ'},
-  {name:'Crab',ok:between(rAB,.382,.618)&&between(rBC,.382,.886)&&approx(rAD,1.618),note:'D near 161.8% extension of XA'}
- ];
- const found=patterns.filter(p=>p.ok);const dir=$('patDirection').value;let direction=dir;
- if(dir==='auto')direction=(A<X&&B>A&&C<B)?'bull':(A>X&&B<A&&C>B)?'bear':'unclear';
- const lines=`AB/XA ${rAB.toFixed(3)} • BC/AB ${rBC.toFixed(3)} • CD/BC ${rCD.toFixed(3)} • AD/XA ${rAD.toFixed(3)}`;
- if(found.length){out.innerHTML=`<div class="signal blue">${found.map(p=>p.name).join(' / ')} candidate${found.length>1?'s':''}</div><p>${lines}</p><p>Direction: <b>${direction==='bull'?'Bullish reversal candidate':direction==='bear'?'Bearish reversal candidate':'unclear — verify swing order'}</b></p><ul>${found.map(p=>`<li>${p.note}</li>`).join('')}</ul><p class="small">Not an entry signal. Wait for D to form in the PRZ, rejection, BOS/trigger candle and alignment with VWAP/FVG.</p>`;}
- else {out.innerHTML=`<div class="signal amber">No matching pattern</div><p>${lines}</p><p class="small">These swings do not match the implemented approximate ratios within the selected tolerance. Recheck swing points or adjust tolerance carefully; do not force a match.</p>`;}
-});
-$('manageBtn').addEventListener('click',()=>{const side=$('tradeSide').value,e=+$('tradeEntry').value,c=+$('tradeCurrent').value,s=+$('tradeSL').value,t=+$('tradeTarget').value,q=+$('tradeQty').value;const o=$('manageResult');if(!(e>0&&c>0&&s>0&&t>0&&q>0)){o.innerHTML='<span class="red">Enter entry, current, stop, target and quantity.</span>';return;}const pnl=(c-e)*q;let status=c<=s?'STOP LEVEL REACHED — review exit plan':c>=t?'TARGET LEVEL REACHED — review exit plan':'Between stop and target';o.innerHTML=`<div class="signal ${pnl>=0?'green':'red'}">${pnl>=0?'+':'−'}₹${Math.abs(pnl).toFixed(2)}</div><p>${side} • ${status}</p><p class="small">Unrealised estimate before charges/slippage. Confirm quantity units match the contract and your broker display.</p>`;});
-let journal=[];try{journal=JSON.parse(localStorage.getItem('dtv-journal-v2')||'[]')}catch(e){}
-function renderJournal(){ $('journalRows').innerHTML=journal.length?journal.map((r,i)=>`<div class="metric" style="margin-bottom:8px"><b>${r.date} · ${r.instrument} ${r.side}</b><span class="small">Entry ₹${r.entry} → Exit ₹${r.exit} · Qty ${r.qty} · ${r.setup} · P&amp;L ₹${r.pnl.toFixed(2)}</span></div>`).join(''):'<p class="small">No saved rows yet.</p>'; }
-$('saveJournal').addEventListener('click',()=>{const e=+$('jEntry').value,x=+$('jExit').value,q=+$('jQty').value;if(!(e>0&&x>0&&q>0)){alert('Enter valid entry, exit and quantity.');return;}journal.unshift({date:new Date().toLocaleDateString(),instrument:$('jInstrument').value,side:$('jSide').value,entry:e,exit:x,qty:q,setup:$('jSetup').value,pnl:(x-e)*q});try{localStorage.setItem('dtv-journal-v2',JSON.stringify(journal));}catch(err){}renderJournal();});
-$('exportJournal').addEventListener('click',()=>{if(!journal.length){alert('No journal rows to export.');return;}const keys=['date','instrument','side','entry','exit','qty','setup','pnl'];const csv=[keys.join(','),...journal.map(r=>keys.map(k=>'"'+String(r[k]).replaceAll('"','""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='daily-trade-journal.csv';a.click();URL.revokeObjectURL(a.href);});
-renderJournal();
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+const $ = id => document.getElementById(id);
+const money = n => "₹" + n.toFixed(2);
 
-// Automatic harmonic screenshot analysis. Requires a deployed secure backend endpoint.
-const HARMONIC_API_ENDPOINT = 'https://daily-trade-validator.onrender.com/analyze';// Set to your deployed backend URL, e.g. https://your-service.example/analyze
-let autoHarmonicImageUrl = '';
-$('autoHarmonicFile')?.addEventListener('change', e => {
-  const file=e.target.files?.[0]; if(!file)return;
-  if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
-    $('autoHarmonicStatus').innerHTML='<span class="red">Use PNG, JPEG or WebP.</span>'; return;
-  }
-  if(file.size > 8*1024*1024){
-    $('autoHarmonicStatus').innerHTML='<span class="red">Image is too large. Please use a screenshot under 8 MB.</span>'; return;
-  }
-  if(autoHarmonicImageUrl)URL.revokeObjectURL(autoHarmonicImageUrl);
-  autoHarmonicImageUrl=URL.createObjectURL(file);
-  $('autoHarmonicPreview').src=autoHarmonicImageUrl;
-  $('autoHarmonicPreview').style.display='block';
-  $('autoHarmonicStatus').innerHTML='<span class="pill">Screenshot ready</span><p class="small">Tap Analyse screenshot and draw pattern. The backend must be configured for automatic analysis.</p>';
-  $('autoHarmonicOutput').style.display='none';
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("nav button").forEach(b =>
+      b.classList.toggle("active", b === btn)
+    );
+    document.querySelectorAll("body > section").forEach(s =>
+      s.classList.toggle("active", s.id === btn.dataset.tab)
+    );
+  });
 });
-$('autoHarmonicAnalyze')?.addEventListener('click', async () => {
-  const file=$('autoHarmonicFile')?.files?.[0];
-  const status=$('autoHarmonicStatus'), output=$('autoHarmonicOutput');
-  if(!file){status.innerHTML='<span class="red">Upload a chart screenshot first.</span>';return;}
-  if(!HARMONIC_API_ENDPOINT){
-    status.innerHTML='<span class="amber">Backend not configured yet.</span><p>Automatic AI image analysis cannot run from GitHub Pages alone. Deploy the backend in the package and set HARMONIC_API_ENDPOINT to its HTTPS URL. Do not put your API key here.</p>';
+
+$("ohlcCalculate").addEventListener("click", () => {
+  const O = Number($("o").value);
+  const H = Number($("h").value);
+  const L = Number($("l").value);
+  const C = Number($("c").value);
+  const out = $("ohlcResult");
+
+  if (![O,H,L,C].every(Number.isFinite) ||
+      [O,H,L,C].some(v => v <= 0)) {
+    out.innerHTML = '<span class="red">Enter all four valid OHLC values.</span>';
     return;
   }
-  const fd=new FormData();
-  fd.append('image',file);
-  fd.append('instrument',$('autoHarmonicInstrument').value);
-  fd.append('timeframe',$('autoHarmonicTimeframe').value);
-  fd.append('note',$('autoHarmonicNote').value||'');
-  status.innerHTML='<span class="blue">Analysing screenshot…</span><p class="small">Please wait. This can take a few seconds.</p>';
-  try {
-    const response=await fetch(HARMONIC_API_ENDPOINT,{method:'POST',body:fd});
-    const data=await response.json();
-    if(!response.ok)throw new Error(data.error||'Analysis request failed');
-    if(!data.points || !Array.isArray(data.points) || data.points.length<5)throw new Error('The service returned incomplete swing points.');
-    renderAutoHarmonicResult(data,file);
-    status.innerHTML='<span class="green">Analysis complete</span><p class="small">Review all points and price labels manually before using the result.</p>';
-  } catch(err) {
-    status.innerHTML='<span class="red">Could not analyse screenshot</span><p>'+escapeHtml(String(err.message||err))+'</p><p class="small">Check backend deployment, HTTPS URL and server logs.</p>';
+
+  if (H < Math.max(O,C) || L > Math.min(O,C) || H < L) {
+    out.innerHTML = '<span class="red">Invalid candle OHLC values.</span>';
+    return;
   }
+
+  const range = H - L;
+  const P = (H + L + C) / 3;
+
+  const R1 = 2 * P - L;
+  const R2 = P + range;
+  const R3 = H + 2 * (P - L);
+
+  const S1 = 2 * P - H;
+  const S2 = P - range;
+  const S3 = L - 2 * (H - P);
+
+  const breakout = H + 1;
+  const breakdown = L - 1;
+
+  const bullTarget = H + range;
+  const bearTarget = L - range;
+
+  out.innerHTML = `
+    <h3>Floor Pivot Levels</h3>
+    <div class="grid">
+      <div class="metric">Pivot P<b>${money(P)}</b></div>
+      <div class="metric">Candle Range<b>${money(range)}</b></div>
+      <div class="metric">R1<b class="green">${money(R1)}</b></div>
+      <div class="metric">R2<b class="green">${money(R2)}</b></div>
+      <div class="metric">R3<b class="green">${money(R3)}</b></div>
+      <div class="metric">S1<b class="red">${money(S1)}</b></div>
+      <div class="metric">S2<b class="red">${money(S2)}</b></div>
+      <div class="metric">S3<b class="red">${money(S3)}</b></div>
+    </div>
+
+    <hr>
+    <h3>Breakout / Breakdown</h3>
+    <div class="metric">
+      Breakout trigger (High + 1)
+      <b class="green">${money(breakout)}</b>
+    </div>
+    <div class="metric">
+      Breakdown trigger (Low − 1)
+      <b class="red">${money(breakdown)}</b>
+    </div>
+
+    <hr>
+    <h3>Bullish reference</h3>
+    Entry: ${money(P)}<br>
+    Stop-loss: ${money(S1)}<br>
+    Targets: ${money(R1)} / ${money(R2)} / ${money(R3)}<br>
+    Projected candle target: ${money(bullTarget)}
+
+    <hr>
+    <h3>Bearish reference</h3>
+    Entry: ${money(P)}<br>
+    Stop-loss: ${money(R1)}<br>
+    Targets: ${money(S1)} / ${money(S2)} / ${money(S3)}<br>
+    Projected candle target: ${money(bearTarget)}
+  `;
 });
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function renderAutoHarmonicResult(data,file){
-  const output=$('autoHarmonicOutput');
-  const imgUrl=URL.createObjectURL(file);
-  const pts=data.points.slice(0,5);
-  // point coordinates are normalized to 0..1000 for x/y; the backend should return visible image pixel positions normalized.
-  const path=pts.map(p=>`${Number(p.x)/10},${Number(p.y)/10}`).join(' ');
-  const circles=pts.map((p,i)=>`<circle class="auto-point" cx="${Number(p.x)/10}" cy="${Number(p.y)/10}" r="1.3"/><text class="auto-label" x="${Number(p.x)/10+1.6}" y="${Number(p.y)/10-1.6}">${['X','A','B','C','D'][i]}${p.price!=null?' · '+escapeHtml(String(p.price)):''}</text>`).join('');
-  const pattern=escapeHtml(data.pattern||'Unconfirmed pattern');
-  const direction=escapeHtml(data.direction||'unclear');
-  const confidence=escapeHtml(data.confidence||'low');
-  const details=Array.isArray(data.notes)?data.notes.map(x=>'<li>'+escapeHtml(x)+'</li>').join(''):'';
-  output.style.display='block';
-  output.innerHTML=`<div class="signal blue">${pattern}</div><p><b>Direction:</b> ${direction} · <b>Visual confidence:</b> ${confidence}</p><div class="auto-chart-wrap"><img src="${imgUrl}" alt="Chart screenshot"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline class="auto-line" points="${path}"/>${circles}</svg></div><p><b>Potential reversal zone:</b> ${escapeHtml(data.prz||'Not reliably estimated')}</p><p><b>Setup:</b> ${escapeHtml(data.setup||'Wait for confirmation')}</p><p><b>Invalidation:</b> ${escapeHtml(data.invalidation||'Not reliably estimated')}</p><ul>${details}</ul><p class="small">Image-model estimates can be wrong, especially when the price scale or candle swings are unclear. Confirm the actual prices on Kite; this is not a trade instruction.</p>`;
-}
+
+$("ohlcReset").addEventListener("click", () => {
+  ["o","h","l","c"].forEach(id => $(id).value = "");
+  $("ohlcResult").textContent = "Enter candle values.";
+});
 </script>
-
-<script src="./strategy.js"></script>
-
-</body>
-</html>
