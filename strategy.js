@@ -27,8 +27,7 @@
 
   function addCalculator() {
     const nav = document.querySelector("nav");
-    const anchor = $("journal");
-
+const anchor = $("ohlc");
     if (!nav || !anchor || $("strategies")) return;
 
     const tab = document.createElement("button");
