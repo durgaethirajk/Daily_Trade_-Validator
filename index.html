@@ -228,6 +228,7 @@ function renderAutoHarmonicResult(data,file){
   output.style.display='block';
   output.innerHTML=`<div class="signal blue">${pattern}</div><p><b>Direction:</b> ${direction} · <b>Visual confidence:</b> ${confidence}</p><div class="auto-chart-wrap"><img src="${imgUrl}" alt="Chart screenshot"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline class="auto-line" points="${path}"/>${circles}</svg></div><p><b>Potential reversal zone:</b> ${escapeHtml(data.prz||'Not reliably estimated')}</p><p><b>Setup:</b> ${escapeHtml(data.setup||'Wait for confirmation')}</p><p><b>Invalidation:</b> ${escapeHtml(data.invalidation||'Not reliably estimated')}</p><ul>${details}</ul><p class="small">Image-model estimates can be wrong, especially when the price scale or candle swings are unclear. Confirm the actual prices on Kite; this is not a trade instruction.</p>`;
 }
+ <script src="./strategy.js">
 
 </script>
 </body></html>
