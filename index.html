@@ -1,141 +1,361 @@
 
-<header>
-  <h1>Daily Trade Calculators</h1>
-  <p>3-Minute OHLC • Three Trading Strategies</p>
-</header>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Daily Trade Validator</title>
 
-<nav>
-  <button class="active" data-tab="ohlc">3-Min OHLC</button>
-  <button data-tab="strategies">3 Strategies</button>
-</nav>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-<section id="ohlc" class="active">
-  <div class="card">
-    <h2>3-Minute Candle OHLC Calculator</h2>
-    <p class="small">Enter the completed first 3-minute candle values manually.</p>
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #0b1220;
+      color: #e5e7eb;
+      font-family: Arial, sans-serif;
+    }
 
-    <div class="grid">
-      <div class="field">
-        <label>Open ₹</label>
-        <input id="o" type="number" step="0.05">
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 23px;
+      margin: 10px 0;
+    }
+
+    h2 {
+      font-size: 20px;
+      color: #60a5fa;
+    }
+
+    h3 {
+      font-size: 16px;
+      margin-top: 22px;
+    }
+
+    nav {
+      display: flex;
+      gap: 10px;
+      margin: 18px auto;
+      max-width: 650px;
+    }
+
+    nav button {
+      flex: 1;
+      padding: 13px 8px;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    nav button.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: white;
+    }
+
+    main {
+      max-width: 650px;
+      margin: auto;
+    }
+
+    main > section {
+      display: none;
+    }
+
+    main > section.active {
+      display: block;
+    }
+
+    .card {
+      background: #172235;
+      border: 1px solid #334155;
+      border-radius: 13px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+      margin: 16px 0;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      background: #0f172a;
+      color: white;
+      font-size: 15px;
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid #3b82f6;
+      border-color: #3b82f6;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      opacity: 0.8;
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 14px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      line-height: 1.8;
+      overflow-wrap: anywhere;
+    }
+
+    .metric {
+      padding: 12px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+    }
+
+    .metric span {
+      display: block;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 5px;
+    }
+
+    .metric b {
+      font-size: 17px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .green {
+      color: #4ade80;
+    }
+
+    .red {
+      color: #f87171;
+    }
+
+    .amber {
+      color: #fbbf24;
+    }
+
+    .blue {
+      color: #60a5fa;
+    }
+
+    .signal {
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid #334155;
+      margin: 17px 0;
+    }
+
+    footer {
+      text-align: center;
+      margin: 25px 0 10px;
+      color: #64748b;
+      font-size: 12px;
+    }
+
+    @media (max-width: 420px) {
+      body {
+        padding: 10px;
+      }
+
+      .card {
+        padding: 13px;
+      }
+
+      .grid {
+        gap: 9px;
+      }
+
+      input, select {
+        padding: 10px;
+        font-size: 14px;
+      }
+
+      .metric b {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Daily Trade Validator</h1>
+    <p class="small">Trading Calculator</p>
+  </header>
+
+  <nav>
+    <button type="button" class="active" data-tab="ohlc">
+      3-Min OHLC
+    </button>
+
+    <button type="button" data-tab="strategies">
+      3 Strategies
+    </button>
+  </nav>
+
+  <main>
+
+    <!-- 3-MIN OHLC CALCULATOR -->
+    <section id="ohlc" class="active">
+
+      <div class="card">
+        <h2>3-Min OHLC Calculator</h2>
+
+        <p class="small">
+          Enter the first 3-minute candle values (9:15–9:18 AM).
+        </p>
+
+        <div class="grid">
+
+          <div class="field">
+            <label>Open</label>
+            <input id="ohlcOpen" type="number" step="0.05" placeholder="Open">
+          </div>
+
+          <div class="field">
+            <label>High</label>
+            <input id="ohlcHigh" type="number" step="0.05" placeholder="High">
+          </div>
+
+          <div class="field">
+            <label>Low</label>
+            <input id="ohlcLow" type="number" step="0.05" placeholder="Low">
+          </div>
+
+          <div class="field">
+            <label>Close</label>
+            <input id="ohlcClose" type="number" step="0.05" placeholder="Close">
+          </div>
+
+        </div>
+
+        <button class="btn" id="ohlcCalculate" type="button">
+          Calculate OHLC
+        </button>
+
+        <button class="btn" id="ohlcReset" type="button"
+          style="background:#475569;">
+          Reset
+        </button>
+
+        <div id="ohlcResult" class="result" aria-live="polite">
+          Enter OHLC values to calculate pivots and breakout levels.
+        </div>
       </div>
-      <div class="field">
-        <label>High ₹</label>
-        <input id="h" type="number" step="0.05">
+
+    </section>
+
+    <!-- THREE STRATEGY CALCULATOR -->
+    <section id="strategies">
+      <div class="card">
+
+        <h2>Three Strategy Calculator</h2>
+
+        <p class="small">
+          Directional · Vortex · 12.05
+        </p>
+
+        <div class="grid">
+
+          <div class="field">
+            <label>Strategy</label>
+            <select id="stStrategy">
+              <option>Directional</option>
+              <option>Vortex</option>
+              <option>12.05</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Day Type</label>
+            <select id="stDay">
+              <option>Normal</option>
+              <option>Expiry</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Option Side</label>
+            <select id="stSide">
+              <option>CE</option>
+              <option>PE</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Actual Premium ₹</label>
+            <input id="stActual" type="number" min="0"
+              step="0.05" placeholder="Enter actual premium">
+          </div>
+
+        </div>
+
+        <button class="btn" id="stCalculate" type="button">
+          Calculate
+        </button>
+
+        <div id="stResult" class="result" aria-live="polite">
+          Enter actual premium to calculate.
+        </div>
+
       </div>
-      <div class="field">
-        <label>Low ₹</label>
-        <input id="l" type="number" step="0.05">
-      </div>
-      <div class="field">
-        <label>Close ₹</label>
-        <input id="c" type="number" step="0.05">
-      </div>
-    </div>
+    </section>
 
-    <button class="btn" id="ohlcCalculate">Calculate OHLC</button>
-    <button class="btn secondary" id="ohlcReset">Reset</button>
-    <div id="ohlcResult" class="result">Enter candle values.</div>
-  </div>
-</section>
+  </main>
 
-<footer>Trading calculation tool • Verify all prices before placing orders.</footer>
+  <footer>
+    Daily Trade Validator
+  </footer>
 
-<script>
-const $ = id => document.getElementById(id);
-const money = n => "₹" + n.toFixed(2);
+  <script src="./javascript.js"></script>
 
-document.querySelectorAll("nav button").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll("nav button").forEach(b =>
-      b.classList.toggle("active", b === btn)
-    );
-    document.querySelectorAll("body > section").forEach(s =>
-      s.classList.toggle("active", s.id === btn.dataset.tab)
-    );
-  });
-});
-
-$("ohlcCalculate").addEventListener("click", () => {
-  const O = Number($("o").value);
-  const H = Number($("h").value);
-  const L = Number($("l").value);
-  const C = Number($("c").value);
-  const out = $("ohlcResult");
-
-  if (![O,H,L,C].every(Number.isFinite) ||
-      [O,H,L,C].some(v => v <= 0)) {
-    out.innerHTML = '<span class="red">Enter all four valid OHLC values.</span>';
-    return;
-  }
-
-  if (H < Math.max(O,C) || L > Math.min(O,C) || H < L) {
-    out.innerHTML = '<span class="red">Invalid candle OHLC values.</span>';
-    return;
-  }
-
-  const range = H - L;
-  const P = (H + L + C) / 3;
-
-  const R1 = 2 * P - L;
-  const R2 = P + range;
-  const R3 = H + 2 * (P - L);
-
-  const S1 = 2 * P - H;
-  const S2 = P - range;
-  const S3 = L - 2 * (H - P);
-
-  const breakout = H + 1;
-  const breakdown = L - 1;
-
-  const bullTarget = H + range;
-  const bearTarget = L - range;
-
-  out.innerHTML = `
-    <h3>Floor Pivot Levels</h3>
-    <div class="grid">
-      <div class="metric">Pivot P<b>${money(P)}</b></div>
-      <div class="metric">Candle Range<b>${money(range)}</b></div>
-      <div class="metric">R1<b class="green">${money(R1)}</b></div>
-      <div class="metric">R2<b class="green">${money(R2)}</b></div>
-      <div class="metric">R3<b class="green">${money(R3)}</b></div>
-      <div class="metric">S1<b class="red">${money(S1)}</b></div>
-      <div class="metric">S2<b class="red">${money(S2)}</b></div>
-      <div class="metric">S3<b class="red">${money(S3)}</b></div>
-    </div>
-
-    <hr>
-    <h3>Breakout / Breakdown</h3>
-    <div class="metric">
-      Breakout trigger (High + 1)
-      <b class="green">${money(breakout)}</b>
-    </div>
-    <div class="metric">
-      Breakdown trigger (Low − 1)
-      <b class="red">${money(breakdown)}</b>
-    </div>
-
-    <hr>
-    <h3>Bullish reference</h3>
-    Entry: ${money(P)}<br>
-    Stop-loss: ${money(S1)}<br>
-    Targets: ${money(R1)} / ${money(R2)} / ${money(R3)}<br>
-    Projected candle target: ${money(bullTarget)}
-
-    <hr>
-    <h3>Bearish reference</h3>
-    Entry: ${money(P)}<br>
-    Stop-loss: ${money(R1)}<br>
-    Targets: ${money(S1)} / ${money(S2)} / ${money(S3)}<br>
-    Projected candle target: ${money(bearTarget)}
-  `;
-});
-
-$("ohlcReset").addEventListener("click", () => {
-  ["o","h","l","c"].forEach(id => $(id).value = "");
-  $("ohlcResult").textContent = "Enter candle values.";
-});
-  <script src="./strategy.js"></script>
 </body>
 </html>
-</script>
