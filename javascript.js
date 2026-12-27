@@ -185,48 +185,58 @@ ${strategy} · ${day} Day    </div>
       </div>
     </div>
 
- <hr>
+ 
+<hr>
 <h3>GTT TRIGGER &amp; LIMIT</h3>
-
-<style>
-  .gtt-value {
-    font-size: 21px;
-    font-weight: 800;
-    color: #ffffff;
-  }
-
-  .gtt-trigger {
-    color: #4ade80;
-  }
-
-  .gtt-limit {
-    color: #60a5fa;
-  }
-</style>
 
 <div class="metric">
   <b>ENTRY BUY GTT</b>
-  <p>Trigger: <span class="gtt-value gtt-trigger">${money(entryTrigger)}</span></p>
-  <p>Limit: <span class="gtt-value gtt-limit">${money(entryLimit)}</span></p>
+  <p>Trigger:</p>
+  <strong style="font-size:25px;font-weight:900;color:#4ade80;">
+    ${money(entryTrigger)}
+  </strong>
+  <p>Limit:</p>
+  <strong style="font-size:25px;font-weight:900;color:#60a5fa;">
+    ${money(entryLimit)}
+  </strong>
 </div>
 
 <div class="metric">
   <b>STOP LOSS SELL GTT</b>
-  <p>Trigger: <span class="gtt-value gtt-trigger">${money(slTrigger)}</span></p>
-  <p>Limit: <span class="gtt-value gtt-limit">${money(slLimit)}</span></p>
+  <p>Trigger:</p>
+  <strong style="font-size:25px;font-weight:900;color:#4ade80;">
+    ${money(slTrigger)}
+  </strong>
+  <p>Limit:</p>
+  <strong style="font-size:25px;font-weight:900;color:#60a5fa;">
+    ${money(slLimit)}
+  </strong>
 </div>
 
 <div class="metric">
   <b>TARGET SELL GTT</b>
-  <p>Trigger: <span class="gtt-value gtt-trigger">${money(targetTrigger)}</span></p>
-  <p>Limit: <span class="gtt-value gtt-limit">${money(targetLimit)}</span></p>
+  <p>Trigger:</p>
+  <strong style="font-size:25px;font-weight:900;color:#4ade80;">
+    ${money(targetTrigger)}
+  </strong>
+  <p>Limit:</p>
+  <strong style="font-size:25px;font-weight:900;color:#60a5fa;">
+    ${money(targetLimit)}
+  </strong>
 </div>
 
 <div class="metric">
   <b>1% LEVEL GTT</b>
-  <p>Trigger: <span class="gtt-value gtt-trigger">${money(oneTrigger)}</span></p>
-  <p>Limit: <span class="gtt-value gtt-limit">${money(oneLimit)}</span></p>
+  <p>Trigger:</p>
+  <strong style="font-size:25px;font-weight:900;color:#4ade80;">
+    ${money(oneTrigger)}
+  </strong>
+  <p>Limit:</p>
+  <strong style="font-size:25px;font-weight:900;color:#60a5fa;">
+    ${money(oneLimit)}
+  </strong>
 </div>
+
     <p class="small">
       Reversal is a reference price only.
       No GTT is generated for Reversal.
