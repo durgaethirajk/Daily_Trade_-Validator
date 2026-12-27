@@ -336,9 +336,8 @@ function calculateStrategy() {
   const entryLimit = tick(entryTrigger + 0.50);
 
   // Stop-loss GTT
-  const slTrigger = tick(stop);
-  const slLimit = tick(slTrigger - 0.50);
-
+const slTrigger = tick(stop);
+const slLimit = tick(slTrigger - 0.50);
   // Target GTT
   const targetTrigger = tick(target - 0.50);
   const targetLimit = tick(target);
