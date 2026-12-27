@@ -185,7 +185,7 @@ ${strategy} · ${day} Day    </div>
       </div>
     </div>
 
-    <hr>
+ <hr>
 <h3>GTT TRIGGER &amp; LIMIT</h3>
 
 <style>
