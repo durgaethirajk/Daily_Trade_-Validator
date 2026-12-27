@@ -180,7 +180,7 @@ function calculateStrategy() {
   const actual = Number($("stActual").value);
   const strategy = $("stStrategy").value;
   const day = $("stDay").value;
-  const side = $("stSide").value;
+  // const side = $("stSide").value;
   const out = $("stResult");
 
   if (!Number.isFinite(actual) || actual <= 0) {
@@ -217,8 +217,7 @@ const oneTrigger = tick(onePercent);
 const oneLimit = tick(oneTrigger - 0.50);
   out.innerHTML = `
     <div class="signal blue">
-      ${strategy} · ${day} Day · ${side}
-    </div>
+${strategy} · ${day} Day    </div>
 
     <div class="metric" style="margin-bottom:12px;">
       <h3>ENTRY</h3>
