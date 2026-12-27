@@ -25,14 +25,16 @@ document.querySelectorAll("nav button").forEach(button => {
   });
 });
 
-/* 3-MIN OHLC CALCULATOR */
-function calculateOHLC() {
-  const O = Number($("ohlcOpen").value);
-  const H = Number($("ohlcHigh").value);
-  const L = Number($("ohlcLow").value);
-  const C = Number($("ohlcClose").value);
-  const out = $("ohlcResult");
 
+/* CE AND PE OHLC PIVOT CALCULATORS */
+
+function calculatePivot(prefix) {
+  const O = Number($(prefix + "Open").value);
+  const H = Number($(prefix + "High").value);
+  const L = Number($(prefix + "Low").value);
+  const C = Number($(prefix + "Close").value);
+
+  const out = $(prefix + "Result");
   const values = [O, H, L, C];
 
   if (values.some(v => !Number.isFinite(v) || v <= 0)) {
@@ -47,117 +49,47 @@ function calculateOHLC() {
     return;
   }
 
-  const range = H - L;
-  const P = (H + L + C) / 3;
-
-  const R1 = 2 * P - L;
-  const R2 = P + (H - L);
-  const R3 = H + 2 * (P - L);
-
-  const S1 = 2 * P - H;
-  const S2 = P - (H - L);
-  const S3 = L - 2 * (H - P);
-
-  const bullishBreakout = H + 1;
-  const bearishBreakdown = L - 1;
-
-  const bullishTarget = H + range;
-  const bearishTarget = L - range;
+  // Pivot calculation
+  const pivot = (H + L + C) / 3;
 
   out.innerHTML = `
-    <div class="signal blue">3-Min OHLC Results</div>
-
-    <div class="grid">
-      ${[
-        ["Open", O],
-        ["High", H],
-        ["Low", L],
-        ["Close", C],
-        ["Candle Range", range],
-        ["Pivot Point", P]
-      ].map(([name, value]) => `
-        <div class="metric">
-          <span>${name}</span>
-          <b>${money(value)}</b>
-        </div>
-      `).join("")}
+    <div class="metric">
+      <span>${prefix.toUpperCase()} PIVOT VALUE</span>
+      <b class="green" style="font-size:25px;">
+        ${money(pivot)}
+      </b>
     </div>
-
-    <hr>
-    <h3>Resistance Levels</h3>
-    <div class="grid">
-      ${[["R1",R1],["R2",R2],["R3",R3]].map(([n,v]) => `
-        <div class="metric">
-          <span>${n}</span>
-          <b class="green">${money(v)}</b>
-        </div>
-      `).join("")}
-    </div>
-
-    <h3>Support Levels</h3>
-    <div class="grid">
-      ${[["S1",S1],["S2",S2],["S3",S3]].map(([n,v]) => `
-        <div class="metric">
-          <span>${n}</span>
-          <b class="red">${money(v)}</b>
-        </div>
-      `).join("")}
-    </div>
-
-    <hr>
-    <h3>Breakout / Breakdown</h3>
-    <div class="grid">
-      <div class="metric">
-        <span>Bullish Breakout Trigger</span>
-        <b class="green">${money(bullishBreakout)}</b>
-      </div>
-      <div class="metric">
-        <span>Bearish Breakdown Trigger</span>
-        <b class="red">${money(bearishBreakdown)}</b>
-      </div>
-      <div class="metric">
-        <span>Bullish Projected Target</span>
-        <b class="green">${money(bullishTarget)}</b>
-      </div>
-      <div class="metric">
-        <span>Bearish Projected Target</span>
-        <b class="red">${money(bearishTarget)}</b>
-      </div>
-    </div>
-
-    <hr>
-    <h3>Trade Reference</h3>
-    <p>
-      <b class="green">BUY Reference</b><br>
-      Entry: ${money(P)}<br>
-      SL: ${money(S1)}<br>
-      Target 1: ${money(R1)}<br>
-      Target 2: ${money(R2)}<br>
-      Target 3: ${money(R3)}
-    </p>
-
-    <hr>
-    <p>
-      <b class="red">SELL Reference</b><br>
-      Entry: ${money(P)}<br>
-      SL: ${money(R1)}<br>
-      Target 1: ${money(S1)}<br>
-      Target 2: ${money(S2)}<br>
-      Target 3: ${money(S3)}
-    </p>
   `;
 }
 
-$("ohlcCalculate").addEventListener("click", calculateOHLC);
+// CE Calculate and Reset
+$("ceCalculate").addEventListener("click", () => {
+  calculatePivot("ce");
+});
 
-$("ohlcReset").addEventListener("click", () => {
-  ["ohlcOpen","ohlcHigh","ohlcLow","ohlcClose"].forEach(id => {
+$("ceReset").addEventListener("click", () => {
+  ["ceOpen", "ceHigh", "ceLow", "ceClose"].forEach(id => {
     $(id).value = "";
   });
 
-  $("ohlcResult").textContent =
-    "Enter OHLC values to calculate pivots and breakout levels.";
+  $("ceResult").textContent =
+    "Enter CE OHLC values to calculate Pivot.";
 });
+
+// PE Calculate and Reset
+$("peCalculate").addEventListener("click", () => {
+  calculatePivot("pe");
+});
+
+$("peReset").addEventListener("click", () => {
+  ["peOpen", "peHigh", "peLow", "peClose"].forEach(id => {
+    $(id).value = "";
+  });
+
+  $("peResult").textContent =
+    "Enter PE OHLC values to calculate Pivot.";
+});
+
 
 /* THREE STRATEGY RULES */
 const rules = {
