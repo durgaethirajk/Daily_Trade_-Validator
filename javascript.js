@@ -254,32 +254,47 @@ ${strategy} · ${day} Day    </div>
     </div>
 
     <hr>
-    <h3>GTT TRIGGER &amp; LIMIT</h3>
+<h3>GTT TRIGGER &amp; LIMIT</h3>
 
-    <div class="metric">
-      <b>ENTRY BUY GTT</b>
-      <p>Trigger: ${money(entryTrigger)}</p>
-      <p>Limit: ${money(entryLimit)}</p>
-    </div>
+<style>
+  .gtt-value {
+    font-size: 21px;
+    font-weight: 800;
+    color: #ffffff;
+  }
 
-    <div class="metric">
-      <b>STOP LOSS SELL GTT</b>
-      <p>Trigger: ${money(slTrigger)}</p>
-      <p>Limit: ${money(slLimit)}</p>
-    </div>
+  .gtt-trigger {
+    color: #4ade80;
+  }
 
-    <div class="metric">
-      <b>TARGET SELL GTT</b>
-      <p>Trigger: ${money(targetTrigger)}</p>
-      <p>Limit: ${money(targetLimit)}</p>
-    </div>
+  .gtt-limit {
+    color: #60a5fa;
+  }
+</style>
 
-    <div class="metric">
-      <b>1% LEVEL GTT</b>
-      <p>Trigger: ${money(oneTrigger)}</p>
-      <p>Limit: ${money(oneLimit)}</p>
-    </div>
+<div class="metric">
+  <b>ENTRY BUY GTT</b>
+  <p>Trigger: <span class="gtt-value gtt-trigger">${money(entryTrigger)}</span></p>
+  <p>Limit: <span class="gtt-value gtt-limit">${money(entryLimit)}</span></p>
+</div>
 
+<div class="metric">
+  <b>STOP LOSS SELL GTT</b>
+  <p>Trigger: <span class="gtt-value gtt-trigger">${money(slTrigger)}</span></p>
+  <p>Limit: <span class="gtt-value gtt-limit">${money(slLimit)}</span></p>
+</div>
+
+<div class="metric">
+  <b>TARGET SELL GTT</b>
+  <p>Trigger: <span class="gtt-value gtt-trigger">${money(targetTrigger)}</span></p>
+  <p>Limit: <span class="gtt-value gtt-limit">${money(targetLimit)}</span></p>
+</div>
+
+<div class="metric">
+  <b>1% LEVEL GTT</b>
+  <p>Trigger: <span class="gtt-value gtt-trigger">${money(oneTrigger)}</span></p>
+  <p>Limit: <span class="gtt-value gtt-limit">${money(oneLimit)}</span></p>
+</div>
     <p class="small">
       Reversal is a reference price only.
       No GTT is generated for Reversal.
