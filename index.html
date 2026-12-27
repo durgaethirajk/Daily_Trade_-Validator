@@ -243,55 +243,85 @@
 
   <main>
 
-    <!-- 3-MIN OHLC CALCULATOR -->
-    <section id="ohlc" class="active">
+<!-- 3-MIN OHLC CALCULATOR -->
+<section id="ohlc">
 
-      <div class="card">
-        <h2>3-Min OHLC Calculator</h2>
+  <div class="card">
+    <h2>CE – OHLC Calculator</h2>
+    <p class="small">Enter CE 3-minute candle values.</p>
 
-        <p class="small">
-          Enter the first 3-minute candle values (9:15–9:18 AM).
-        </p>
-
-        <div class="grid">
-
-          <div class="field">
-            <label>Open</label>
-            <input id="ohlcOpen" type="number" step="0.05" placeholder="Open">
-          </div>
-
-          <div class="field">
-            <label>High</label>
-            <input id="ohlcHigh" type="number" step="0.05" placeholder="High">
-          </div>
-
-          <div class="field">
-            <label>Low</label>
-            <input id="ohlcLow" type="number" step="0.05" placeholder="Low">
-          </div>
-
-          <div class="field">
-            <label>Close</label>
-            <input id="ohlcClose" type="number" step="0.05" placeholder="Close">
-          </div>
-
-        </div>
-
-        <button class="btn" id="ohlcCalculate" type="button">
-          Calculate OHLC
-        </button>
-
-        <button class="btn" id="ohlcReset" type="button"
-          style="background:#475569;">
-          Reset
-        </button>
-
-        <div id="ohlcResult" class="result" aria-live="polite">
-          Enter OHLC values to calculate pivots and breakout levels.
-        </div>
+    <div class="grid">
+      <div class="field">
+        <label>Open</label>
+        <input id="ceOpen" type="number" step="0.05">
       </div>
+      <div class="field">
+        <label>High</label>
+        <input id="ceHigh" type="number" step="0.05">
+      </div>
+      <div class="field">
+        <label>Low</label>
+        <input id="ceLow" type="number" step="0.05">
+      </div>
+      <div class="field">
+        <label>Close</label>
+        <input id="ceClose" type="number" step="0.05">
+      </div>
+    </div>
 
-    </section>
+    <button class="btn" id="ceCalculate" type="button">
+      Calculate CE Pivot
+    </button>
+
+    <button class="btn" id="ceReset" type="button"
+      style="background:#475569;">
+      Reset CE
+    </button>
+
+    <div id="ceResult" class="result">
+      Enter CE OHLC values to calculate Pivot.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>PE – OHLC Calculator</h2>
+    <p class="small">Enter PE 3-minute candle values.</p>
+
+    <div class="grid">
+      <div class="field">
+        <label>Open</label>
+        <input id="peOpen" type="number" step="0.05">
+      </div>
+      <div class="field">
+        <label>High</label>
+        <input id="peHigh" type="number" step="0.05">
+      </div>
+      <div class="field">
+        <label>Low</label>
+        <input id="peLow" type="number" step="0.05">
+      </div>
+      <div class="field">
+        <label>Close</label>
+        <input id="peClose" type="number" step="0.05">
+      </div>
+    </div>
+
+    <button class="btn" id="peCalculate" type="button">
+      Calculate PE Pivot
+    </button>
+
+    <button class="btn" id="peReset" type="button"
+      style="background:#475569;">
+      Reset PE
+    </button>
+
+    <div id="peResult" class="result">
+      Enter PE OHLC values to calculate Pivot.
+    </div>
+  </div>
+
+</section>
+
 
     <!-- THREE STRATEGY CALCULATOR -->
     <section id="strategies">
