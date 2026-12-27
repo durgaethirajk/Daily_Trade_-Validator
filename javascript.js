@@ -212,10 +212,9 @@ function calculateStrategy() {
   const targetTrigger = tick(target - 0.50);
   const targetLimit = tick(target);
 
-  // Existing 1% GTT
-  const oneTrigger = tick(onePercent + 0.50);
-  const oneLimit = tick(oneTrigger - 0.50);
-
+// Updated 1% Reversal GTT
+const oneTrigger = tick(onePercent);
+const oneLimit = tick(oneTrigger - 0.50);
   out.innerHTML = `
     <div class="signal blue">
       ${strategy} · ${day} Day · ${side}
